@@ -1,0 +1,7 @@
+__pycache__/
+*.bin
+*.rbl
+*.uf2
+*.env
+.DS_Store
+discovery-output.json

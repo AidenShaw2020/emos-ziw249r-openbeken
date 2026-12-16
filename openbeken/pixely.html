@@ -1,0 +1,85 @@
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixely a segmenty · EMOS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c121b;color:#eff4ff;font:15px system-ui}main{max-width:900px;margin:auto;padding:18px}header,.row,.group{display:flex;align-items:center;gap:8px}header{justify-content:space-between;color:#91acbd;letter-spacing:2px;font-size:12px}a{color:#74ebcf;letter-spacing:0;font-size:14px}h1{font-size:clamp(24px,5vw,36px);margin:18px 0 5px}p{color:#b4c3d6;line-height:1.5;margin:6px 0 14px}section{position:sticky;top:0;background:#0c121bf7;padding:10px 0;z-index:1}.row{flex-wrap:wrap;margin:5px 0}button,input{cursor:pointer;min-height:42px;border:0;border-radius:10px;font:bold 14px system-ui;color:inherit;background:#253349}button{padding:0 12px;touch-action:manipulation}button:active{transform:scale(.94)}button:hover,button:focus-visible{outline:2px solid #78edd2}input[type=color]{width:60px;padding:3px}input[type=range]{accent-color:#74ebcf;min-width:65px;flex:1}#palette button{width:32px;min-height:32px;border-radius:50%}#palette{gap:7px}#msg{font-size:13px;color:#74ebcf;margin-top:8px}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px;margin:6px 0 16px}.group{background:#162133;border-radius:14px;padding:7px;gap:6px}.group button{flex:1;padding:0;min-height:45px}.group button:first-child{color:#74ebcf;background:#203c42;flex:1.2}.primary{background:#74ebcf;color:#082521}small{color:#94a9bf}output{min-width:44px}
+</style>
+<main><header>EMOS / ZIW249R <a href="/index">OpenBeken ↗</a></header>
+<h1>Pixely a segmenty</h1>
+<p>Čísla 1–63 odpovídají segmentům v Home Assistantu. G ovládá skupinu tří sousedních segmentů. Další klepnutí výběr vypne. Pro změnu barvy rozsvícených bodů použij Přebarvit. Tlačítko ⏻ vždy vypne jen danou trojici. Zápis zastaví animaci.</p>
+<section>
+<div class="row" id="palette"></div>
+<div class="row"><input type="color" id="ink" value="#00e8bc" aria-label="Vlastní barva"><button id="recolor">Přebarvit</button><button id="eraser">Guma</button><label for="level">Jas</label><input id="level" type="range" min="1" max="100" value="20"><output id="pct">20 %</output></div>
+<div class="row"><button id="fill">Vyplnit vše</button><button id="undo">Zpět</button><button id="off">Zhasnout</button><button class="primary" id="send">Odeslat</button></div>
+<div id="msg" role="status">Návrh v tomto prohlížeči · bez odečtu ze svítidla</div>
+</section>
+<div id="grid"></div>
+<small>Jas, Vyplnit vše a Odeslat přepíšou celou lištu. Zhasnutí návrh zachová. Tlačítkem Odeslat jej znovu rozsvítíš. Změny z jiných ovladačů se zde nezobrazují.</small></main>
+<script>
+const el=id=>document.getElementById(id), key='emos63-v1', cells=[], historyFrames=[];
+let colors=Array(63).fill('000000'), erase=false, recolor=false, busy=false, pending=[], dark=false;
+try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&Array.isArray(saved.c)&&saved.c.length===63&&saved.c.every(c=>typeof c==='string'&&/^[a-f0-9]{6}$/i.test(c))){colors=saved.c;el('level').value=saved.l}}catch{}
+function render(){
+ el('recolor').className=recolor?'primary':'';
+ el('recolor').setAttribute('aria-pressed',String(recolor));
+ el('eraser').setAttribute('aria-pressed',String(erase));
+ el('pct').textContent=el('level').value+' %';
+ el('eraser').className=erase?'primary':'';
+ cells.forEach((b,i)=>{const c=dark?"000000":colors[i],v=rgb(c);b.style.background=c==='000000'?'#29354a':'#'+c;b.style.color=v[0]*.299+v[1]*.587+v[2]*.114>140?'#08131f':'white'});
+ for(let s=0;s<21;s++){
+ const count=dark?0:colors.slice(s*3,s*3+3).filter(c=>c!=='000000').length;
+ const btn=el('grid').children[s].children[0];
+ btn.style.background=count===3?'#74ebcf':count?'#416a70':'#203c42';
+ btn.style.color=count===3?'#082521':'#ecffff';
+ btn.setAttribute('aria-pressed',count===3?'true':count?'mixed':'false')
+ }
+ try{localStorage.setItem(key,JSON.stringify({c:colors,l:el('level').value}))}catch{}
+}
+function rgb(c){return c.match(/../g).map(x=>parseInt(x,16))}
+function frame(){return colors.map(c=>rgb(c).map(n=>Math.round(n*el('level').value/100).toString(16).padStart(2,'0')).join('')).join('')}
+async function cmd(body){
+ const r=await fetch('/api/cmnd',{method:'POST',body,signal:AbortSignal.timeout(6000)});
+ if(!r.ok||(await r.json()).success!==200)throw Error()
+}
+async function send(off=false,start=0,n=63){
+ dark=off;render();
+ const data=off?'0'.repeat(378):frame();
+ if(n===63)pending=[];
+ pending.push({data,start,n});if(busy)return;busy=true;
+ try{while(pending.length){
+ const {data,start,n}=pending.shift();el('msg').textContent='Odesílám…';
+ if(!/^[a-f0-9]{378}$/.test(data)||start<0||start+n>63)throw Error();
+ await cmd('Anim -1');
+ if(n===63)await cmd('SM16703P_SetRaw 1 0 '+data);
+ else{
+ for(let i=start;i<start+n;i++)await cmd('SM16703P_SetPixel '+i+' '+rgb(data.slice(i*6,i*6+6)).join(' '));
+ await cmd('SM16703P_Start')
+ }
+ el('msg').textContent=n===63?(/^0+$/.test(data)?'Zhasnuto':'Odeslán celý návrh'):'Odesláno · '+(n===3?'G'+(start/3+1):'segment '+(start+1))
+ }}catch{pending=[];el('msg').textContent='Odeslání selhalo. Zkontroluj spojení a použij Odeslat.'}finally{busy=false}
+}
+function paint(start,n,forceOff=false){
+ if(dark){historyFrames.push([colors.slice(),0,63]);colors.fill('000000')}
+ else historyFrames.push([colors.slice(),start,n]);
+ if(historyFrames.length>40)historyFrames.shift();
+ const active=colors.slice(start,start+n).some(c=>c!=='000000');
+ colors.fill(forceOff||erase||(!recolor&&active&&n<63)?'000000':el('ink').value.slice(1),start,start+n);
+ send(false,start,n)
+}
+function button(parent,label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;parent.append(b);return b}
+for(const c of ['ff3045','ff8500','ffdf32','31e777','00e8bc','269cff','984aff','ff48bd','ffffff']){
+ const b=button(el('palette'),'',()=>{el('ink').value='#'+c;erase=false;render()});b.style.background='#'+c;b.setAttribute('aria-label','Barva #'+c)
+}
+for(let s=0;s<21;s++){
+ const g=document.createElement('div');g.className='group';el('grid').append(g);
+ button(g,'G'+(s+1),()=>paint(s*3,3));
+ for(let i=s*3;i<s*3+3;i++)cells.push(button(g,i+1,()=>paint(i,1)))
+ const stop=button(g,'⏻',()=>paint(s*3,3,true));stop.title='Vypnout skupinu G'+(s+1);stop.setAttribute('aria-label',stop.title);stop.style.color='#ffada2'
+}
+el('ink').oninput=()=>{erase=false;render()};
+el('eraser').onclick=()=>{erase=!erase;recolor=false;render()};
+el('recolor').onclick=()=>{recolor=!recolor;erase=false;render()};
+el('level').oninput=render;el('level').onchange=()=>send();
+el('fill').onclick=()=>paint(0,63);el('send').onclick=()=>send();el('off').onclick=()=>send(true);
+el('undo').onclick=()=>{if(historyFrames.length){const [old,start,n]=historyFrames.pop();colors=old;send(false,start,n)}};
+render()
+</script></html>

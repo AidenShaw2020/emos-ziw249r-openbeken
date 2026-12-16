@@ -1,0 +1,35 @@
+{
+  "name": "Light",
+  "dev": {
+    "ids": [
+      "@DEVICE@"
+    ]
+  },
+  "uniq_id": "@DEVICE@_light",
+  "qos": 1,
+  "avty_t": "~/connected",
+  "pl_on": "1",
+  "pl_off": "0",
+  "bri_scl": 100,
+  "rgb_cmd_tpl": "{{'#%02x%02x%02x0000'|format(red,green,blue)}}",
+  "rgb_val_tpl": "{{ value[0:2]|int(base=16) }},{{ value[2:4]|int(base=16) }},{{ value[4:6]|int(base=16) }}",
+  "fx_list": [
+    "None",
+    "Rainbow Cycle",
+    "Fire",
+    "Shooting Star",
+    "Comet",
+    "Theater Chase",
+    "Theater Chase Rainbow"
+  ],
+  "fx_cmd_tpl": "{{ {'None':-1,'Rainbow Cycle':0,'Fire':1,'Shooting Star':2,'Comet':3,'Theater Chase':4,'Theater Chase Rainbow':5}[value] }}",
+  "~": "@CLIENT@",
+  "cmd_t": "cmnd/@CLIENT@/led_enableAll",
+  "stat_t": "~/led_enableAll/get",
+  "bri_cmd_t": "cmnd/@CLIENT@/led_dimmer",
+  "bri_stat_t": "~/led_dimmer/get",
+  "rgb_cmd_t": "cmnd/@CLIENT@/led_basecolor_rgb",
+  "rgb_stat_t": "~/led_basecolor_rgb/get",
+  "fx_cmd_t": "cmnd/@CLIENT@/anim",
+  "fx_stat_t": "~/currentAnim/get"
+}

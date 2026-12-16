@@ -1,0 +1,20 @@
+{
+  "name": "Segment @NUM@",
+  "uniq_id": "@PREFIX@_segment_@NUM@",
+  "def_ent_id": "light.@PREFIX@_segment_@NUM@",
+  "dev": {
+    "ids": [
+      "@DEVICE@"
+    ]
+  },
+  "schema": "template",
+  "cmd_t": "cmnd/@CLIENT@/backlog",
+  "avty_t": "@CLIENT@/connected",
+  "optimistic": true,
+  "cmd_on_tpl": "{% set e='light.@PREFIX@_segment_@NUM@' %}{% set b=brightness|default(state_attr(e,'brightness') or 51) %}{% set c=[red,green,blue] if red is defined else (state_attr(e,'rgb_color') or [255,255,255]) %}{% set v %}{{(c[0]*b/255)|round|int}} {{(c[1]*b/255)|round|int}} {{(c[2]*b/255)|round|int}}{% endset %}Anim -1;SM16703P_SetPixel @INDEX@ {{v}};SM16703P_Start",
+  "cmd_off_tpl": "Anim -1;SM16703P_SetPixel @INDEX@ 0 0 0;SM16703P_Start",
+  "bri_tpl": "{{value}}",
+  "red_template": "{{value}}",
+  "green_template": "{{value}}",
+  "blue_template": "{{value}}"
+}
