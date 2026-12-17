@@ -6,6 +6,8 @@ Ověřeno na desce **KZ52P4-V1.2** s modulem Tuya CBU (BK7231N) a oficiálním [
 
 | Co potřebujete | Kde začít |
 |---|---|
+| Standardní varianta s plným jasem | [Oficiální firmware a nastavení](#konfigurace-openbeken) |
+| Sdílený zdroj pro LED a další elektroniku | [Varianta RGB156 s maximem odpovídajícím 80 % původního posuvníku](variants/RGB156/README.md) |
 | Přechod z původního firmwaru | [UART, záloha a flash](docs/flash.md) |
 | Zprovoznění LED po flashi | [Konfigurace níže](#konfigurace-openbeken) |
 | Webový panel v ovladači | [pixely.html](openbeken/pixely.html) a [autoexec.bat](openbeken/autoexec.bat) |
