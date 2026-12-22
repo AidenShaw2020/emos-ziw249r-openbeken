@@ -23,7 +23,7 @@ Firmware neměří proud. Hodnota na posuvníku neudává procento příkonu zdr
 ## Instalace na funkční OpenBeken
 
 1. Ověřte typ čipu a [konfiguraci](../../README.md#konfigurace-openbeken). Uložte vlastní zálohu flash, nastavení a souborů LittleFS. Pro první přechod z Tuya použijte [návod přes UART](../../docs/flash.md).
-2. Stáhněte [OpenBK7231N_1.18.326-RGB156.rbl](OpenBK7231N_1.18.326-RGB156.rbl) a porovnejte jeho SHA-256 se [součtem](SHA256SUMS). Použijte OTA aktualizaci OpenBekenu se stabilním napájením. Soubor RBL je určen pro OTA.
+2. Lokálně sestavte variantu podle postupu níže a porovnejte její SHA-256 se [součtem](SHA256SUMS). Použijte OTA aktualizaci OpenBekenu se stabilním napájením. Soubor RBL je určen pro OTA.
 3. Po restartu ověřte verzi `1.18.326-RGB156`, běh SM16703P a PixelAnim, připojení MQTT a zachování souborů. Není třeba měnit HA, panel ani přidávat `led_dimmerScale 0.8`. Další přepočet by jas omezil dvakrát.
 4. Volitelný [autoexec.bat](autoexec.bat) přidává před inicializaci pixelů řádek `if $rebootReason==0 then led_dimmer 50`. Po připojení napájení nastaví hlavní posuvník na 50 %, tedy přibližně 40 % původního posuvníku při gama 2,2. Softwarový restart podmínku nespustí. Samostatné segmenty přijímají vlastní jas.
 5. Pro návrat k plnému rozsahu nahrajte oficiální [OpenBK7231N 1.18.326](https://github.com/openshwprojects/OpenBK7231T_App/releases/tag/1.18.326) přes OTA. Běžná aktualizace na standardní firmware vlastní limit také odstraní.
@@ -40,6 +40,6 @@ python3 variants/RGB156/test.py ../OpenBK7231T_App
 cc test.c -o test-rgb156 && ./test-rgb156
 ```
 
-Test projde 48 384 kombinací vstupní hodnoty a adresy kanálu včetně zpětného dekódování SPI. Pro sestavení postupujte podle [BUILDING.md](https://github.com/openshwprojects/OpenBK7231T_App/blob/2d1e67227bb21eba531d422e5c0434c21793951a/BUILDING.md) pro cíl OpenBK7231N. Přiložený build používá ARM GCC 4.9.3 a výchozí variantu 0.
+Test projde 48 384 kombinací vstupní hodnoty a adresy kanálu včetně zpětného dekódování SPI. Pro sestavení postupujte podle [BUILDING.md](https://github.com/openshwprojects/OpenBK7231T_App/blob/2d1e67227bb21eba531d422e5c0434c21793951a/BUILDING.md) pro cíl OpenBK7231N. Referenční build používá ARM GCC 4.9.3 a výchozí variantu 0.
 
 Na testovaném kusu byla po OTA ověřena verze, inicializace ovladačů, zachování panelu a připojení MQTT. Měření příkonu ani zátěžová zkouška dalšího MCU nebyly součástí tohoto ověření.

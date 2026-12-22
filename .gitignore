@@ -5,3 +5,6 @@ __pycache__/
 *.env
 .DS_Store
 discovery-output.json
+
+# Local inputs and build outputs
+/variants/RGB156/OpenBK7231N_1.18.326-RGB156.rbl

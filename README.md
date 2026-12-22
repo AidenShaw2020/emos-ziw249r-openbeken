@@ -1,5 +1,7 @@
 # EMOS ZIW249R RGBIC s OpenBeken a Home Assistantem
 
+> RGB156 je upravená varianta. Zdrojový archiv vynechává hotový RBL. Pro místní sestavení viz [postup](variants/RGB156/README.md). Podmínky SDK BK7231N a aplikace se posuzují samostatně.
+
 Ověřeno na desce **KZ52P4-V1.2** s modulem Tuya CBU (BK7231N) a oficiálním [OpenBeken 1.18.326](https://github.com/openshwprojects/OpenBK7231T_App/releases/tag/1.18.326).
 
 **Pokud fungují tlačítka, ale lišty nesvítí, zkontrolujte P8.** Na této revizi zapíná napájení LED vysoká úroveň na P8. Data odcházejí přes P16. Po nastavení P8 fungují barvy i animace se standardním časováním OpenBeken.
